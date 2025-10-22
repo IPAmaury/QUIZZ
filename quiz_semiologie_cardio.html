@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Sémiologie Cardiovasculaire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            background: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .question-card.answered {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .question-score {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 16px;
+            color: #4a5568;
+        }
+
+        .option.correct {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .option.incorrect {
+            border-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .option.missed {
+            border-color: #ed8936;
+            background: #fffaf0;
+        }
+
+        .validate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .validate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .validate-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: #edf2f7;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .explanation-text {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .final-score {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .final-score.show {
+            display: block;
+        }
+
+        .final-score h2 {
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .final-score-value {
+            font-size: 64px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .final-message {
+            font-size: 20px;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .option label {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🫀 Quiz de Sémiologie Cardiovasculaire</h1>
+            <p>Test vos connaissances - 20 questions</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Questions répondues</div>
+                <div class="score-value" id="answeredCount">0/20</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Score actuel</div>
+                <div class="score-value" id="currentScore">0/20</div>
+            </div>
+        </div>
+
+        <div class="content" id="quizContent">
+            <div class="info-box">
+                <p><strong>🎯 Règles de notation :</strong> Chaque question vaut 1 point. Une réponse fausse enlève 0,5 point, un oubli de bonne réponse enlève 0,5 point. Le score minimum par question est 0 (pas de points négatifs).</p>
+            </div>
+            <!-- Questions will be inserted here -->
+        </div>
+
+        <div class="final-score" id="finalScore">
+            <h2>🎉 Quiz terminé !</h2>
+            <div class="final-score-value" id="finalScoreValue">0/20</div>
+            <div class="final-message" id="finalMessage"></div>
+            <button class="restart-btn" onclick="restartQuiz()">Recommencer le quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Concernant l'interrogatoire en sémiologie clinique, quelles affirmations sont exactes ?",
+                options: [
+                    "90% du diagnostic repose sur l'interrogatoire",
+                    "L'examen physique représente environ 20% du travail diagnostique",
+                    "Les signes fonctionnels sont des constats objectifs à l'examen",
+                    "Il faut toujours rechercher systématiquement les signes généraux",
+                    "L'anamnèse doit inclure les facteurs déclenchants et l'évolution"
+                ],
+                correct: [0, 1, 3, 4],
+                explanation: "D'après le document : '90% du diagnostic repose sur l'interrogatoire, le reste sur l'examen physique et les examens complémentaires'. Les signes fonctionnels sont des ressentis SUBJECTIFS du patient (et non objectifs). Il est essentiel de rechercher systématiquement les signes généraux (fièvre, asthénie, anorexie, amaigrissement) et de recueillir une anamnèse complète incluant le mode de survenue, les facteurs déclenchants et l'évolution des symptômes. L'interrogatoire bien mené est la pierre angulaire du diagnostic médical."
+            },
+            {
+                question: "Quels sont les facteurs de risque cardiovasculaire modifiables ?",
+                options: [
+                    "L'hypercholestérolémie",
+                    "L'âge",
+                    "L'hypertension artérielle",
+                    "Les antécédents familiaux",
+                    "Le diabète"
+                ],
+                correct: [0, 2, 4],
+                explanation: "Les facteurs de risque cardiovasculaire se divisent en deux catégories. Les facteurs NON modifiables incluent l'âge, le sexe masculin et les antécédents familiaux. Les facteurs MODIFIABLES comprennent l'hypercholestérolémie, l'hypertension artérielle (HTA), le diabète, ainsi que les habitudes de vie (tabagisme, sédentarité, alcool, obésité). Le document précise que 'le régime seul ne permet de baisser le cholestérol que de 10%' et qu'il faut au moins 10 000 pas consécutifs par jour pour un effet protecteur. Ces facteurs ne s'additionnent pas mais se multiplient : un patient cumulant trois facteurs voit son risque multiplié par 6."
+            },
+            {
+                question: "Concernant la classification NYHA de la dyspnée, quelles propositions sont vraies ?",
+                options: [
+                    "Le stade 1 correspond à une dyspnée pour des efforts inhabituels et intenses",
+                    "Le stade 2 correspond à une dyspnée au repos",
+                    "Le stade 3 correspond à une dyspnée pour les efforts de la vie quotidienne",
+                    "Le stade 4 correspond à une dyspnée permanente même au repos",
+                    "Cette classification est un standard international"
+                ],
+                correct: [0, 2, 3, 4],
+                explanation: "La classification NYHA (New York Heart Association) est le standard international pour quantifier la dyspnée d'insuffisance cardiaque. Stade 1 : efforts inhabituels et intenses (courir, porter 10 kg). Stade 2 : efforts importants (monter plus de 2 étages, marche rapide en pente). Stade 3 : efforts de la vie quotidienne (marche sur terrain plat, toilette). Stade 4 : dyspnée permanente, même au repos. Cette classification permet une évaluation standardisée et reproductible de la sévérité de l'insuffisance cardiaque gauche, facilitant la communication entre professionnels et le suivi de l'évolution du patient."
+            },
+            {
+                question: "Quelles sont les caractéristiques de la douleur coronarienne typique (infarctus) ?",
+                options: [
+                    "Elle est constrictive en 'étau', rétrosternale",
+                    "Elle irradie vers les mâchoires et le bras gauche",
+                    "Elle cède rapidement avec la trinitrine",
+                    "Elle dure souvent plus de 15 minutes",
+                    "Elle nécessite de la morphine pour être soulagée"
+                ],
+                correct: [0, 1, 3, 4],
+                explanation: "La douleur d'infarctus du myocarde a des caractéristiques spécifiques : elle est constrictive ('en étau'), rétrosternale, avec irradiation typique vers les mâchoires et le bras gauche (parfois décrite comme un 'bracelet trop serré' au poignet). CARACTÉRISTIQUES CLÉS : elle est RÉSISTANTE à la trinitrine (nitro-résistante), dure souvent PLUS de 15 minutes et nécessite de la MORPHINE pour être soulagée (morphino-requérante). Ces trois critères permettent de différencier l'infarctus aigu d'un angor stable qui, lui, cède avec la trinitrine. Attention aux présentations atypiques chez les diabétiques (infarctus silencieux, signes digestifs) et les femmes (douleurs épigastriques)."
+            },
+            {
+                question: "Quels sont les signes cliniques de l'œdème aigu du poumon (OAP) ?",
+                options: [
+                    "Orthopnée (incapacité à rester allongé)",
+                    "Expectoration 'saumonée'",
+                    "Œdèmes des membres inférieurs prenant le godet",
+                    "Râles crépitants bilatéraux",
+                    "Grésillement laryngé"
+                ],
+                correct: [0, 1, 3, 4],
+                explanation: "L'œdème aigu du poumon (OAP) est la forme la plus sévère d'insuffisance ventriculaire gauche. MÉCANISME : défaillance du cœur gauche → augmentation de pression dans les capillaires pulmonaires → fuite de liquide dans les alvéoles. SIGNES CLINIQUES : orthopnée (impossibilité de rester allongé), grésillement laryngé, toux avec expectoration 'saumonée' (rosée et mousseuse), râles crépitants bilatéraux, hypoxie. À noter : le 'pseudo-asthme cardiaque' avec sibilants (sifflements) dus à l'œdème péri-bronchique. Les œdèmes des membres inférieurs sont un signe d'insuffisance DROITE, pas d'OAP. L'OAP est une urgence vitale nécessitant oxygène, diurétiques et parfois ventilation non invasive."
+            },
+            {
+                question: "Concernant les quatre urgences vitales en cas de douleur thoracique aiguë, lesquelles doivent être évoquées ?",
+                options: [
+                    "Syndrome coronarien aigu (infarctus)",
+                    "Pneumothorax",
+                    "Péricardite aiguë",
+                    "Dissection aortique",
+                    "Embolie pulmonaire"
+                ],
+                correct: [0, 2, 3, 4],
+                explanation: "Face à une douleur thoracique aiguë, le clinicien doit TOUJOURS évoquer en priorité quatre diagnostics potentiellement MORTELS : (1) Syndrome coronarien aigu - infarctus, (2) Péricardite aiguë, (3) Dissection aortique, (4) Embolie pulmonaire. Chacune a ses caractéristiques : INFARCTUS = douleur constrictive rétrosternale, nitro-résistante, >15 min, morphino-requérante ; PÉRICARDITE = douleur augmentée à l'inspiration, soulagée en antéflexion ; DISSECTION AORTIQUE = douleur intense transfixiante (antéro-dorsale), asymétrie tensionnelle entre les deux bras ; EMBOLIE PULMONAIRE = douleur médiane + dyspnée brutale. Le pneumothorax, bien que pouvant être grave, n'est pas classé parmi ces quatre urgences vitales absolues."
+            },
+            {
+                question: "Quelles affirmations concernant l'asthénie (fatigue) sont vraies ?",
+                options: [
+                    "C'est une fatigue persistante, non réversible par le repos",
+                    "Elle est présente dès le matin",
+                    "Le bilan de première intention doit inclure hémogramme, CRP, TSH",
+                    "Les examens radiologiques à l'aveugle sont recommandés",
+                    "La reprise d'activité physique adaptée a un effet bénéfique prouvé"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "L'asthénie est définie comme une fatigue persistante, NON réversible par le repos, présente dès le MATIN (contrairement à la fatigue normale qui survient le soir). TYPES : organique (maladie physique), psychique (dépression), chronique (souvent post-infectieuse). BILAN de 1ère intention : hémogramme, CRP, transaminases, glycémie, TSH, ionogramme, créatinine. 2e intention : CPK, cortisol, bilan martial, anticorps anti-nucléaires. IMPORTANT : il faut ÉVITER les examens radiologiques à l'aveugle. Pour le syndrome de fatigue chronique, seule la reprise d'activité physique adaptée a démontré une efficacité réelle. Les vitamines, probiotiques et corticoïdes ne doivent PAS être prescrits systématiquement."
+            },
+            {
+                question: "Concernant l'amaigrissement involontaire, quelles propositions sont correctes ?",
+                options: [
+                    "Il est défini par une perte de poids >5% en 6 mois",
+                    "Une perte de 10% est considérée comme grave",
+                    "Les cancers représentent environ 38-40% des causes",
+                    "Un appétit conservé avec perte de poids est rassurant",
+                    "L'anémie et l'hypoalbuminémie sont des drapeaux rouges biologiques"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "L'amaigrissement involontaire est défini par une perte de poids >5% en 6 mois, avec une perte de 10% considérée comme GRAVE. CAUSES PRINCIPALES : cancers (38-40%), causes psychogènes (23%), causes infectieuses/inflammatoires/malabsorption (45%). ATTENTION : un appétit CONSERVÉ avec perte de poids doit faire penser à cancer, diabète, hyperthyroïdie, maladie cœliaque - ce n'est donc PAS rassurant. DRAPEAUX ROUGES biologiques : anémie, hypoalbuminémie, LDH élevée. Dénutrition = perte >10% du poids antérieur ou IMC <17. Le pronostic est BON pour les causes psychogènes, MAUVAIS pour les pathologies organiques évolutives. Il faut toujours vérifier la pesée, exclure les pertes d'œdèmes, et adapter les examens complémentaires au contexte."
+            },
+            {
+                question: "Quelles sont les caractéristiques différenciant la fièvre de l'hyperthermie ?",
+                options: [
+                    "La fièvre est une élévation régulée du seuil de température",
+                    "L'hyperthermie correspond à une dérégulation thermique",
+                    "Le seuil de fièvre est ≥38,3°C au repos",
+                    "La courbe thermique n'a pas d'intérêt diagnostique",
+                    "Une hyperthermie peut survenir lors d'une canicule ou d'un effort intense"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "Il est crucial de différencier FIÈVRE et HYPERTHERMIE. FIÈVRE = élévation RÉGULÉE du seuil de température (≥38,3°C au repos), c'est une réponse de l'organisme (infection, inflammation). HYPERTHERMIE = DÉRÉGULATION, absence de contrôle thermorégulateur (exemples : canicule, coup de chaleur, effort intense prolongé, syndrome malin des neuroleptiques). IMPORTANCE de la courbe thermique : elle a une grande valeur diagnostique (exemple : fièvre vespérale caractéristique de la tuberculose). La courbe pondérale associée est également précieuse. Attention aux confusions du patient entre ces deux concepts. Le traitement diffère : antipyrétiques pour la fièvre, refroidissement externe pour l'hyperthermie."
+            },
+            {
+                question: "Concernant les syncopes, quelles affirmations sont exactes ?",
+                options: [
+                    "La syncope vagale est la plus fréquente",
+                    "La syncope d'effort est typique d'un obstacle à l'éjection",
+                    "La syncope de Stokes-Adams survient 'à l'emporte-pièce' sans facteur déclenchant",
+                    "Une morsure de langue oriente toujours vers une crise d'épilepsie",
+                    "Un ECG doit être réalisé après toute perte de connaissance"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "Il existe TROIS modèles de syncope : (1) SYNCOPE VAGALE (la plus fréquente) : précédée de prodromes (nausées, sueurs, flou visuel), contexte favorisant (post-prandial, chaleur), avec hypotension et bradycardie. (2) SYNCOPE D'EFFORT : SANS prodrome, survient à l'effort, signe typique d'obstacle à l'éjection (rétrécissement aortique). (3) SYNCOPE DE STOKES-ADAMS : d'origine cardiaque (trouble de conduction), perte de connaissance brutale 'à l'emporte-pièce', SANS facteur déclenchant, peut avoir mouvements convulsifs dus au bas débit cérébral. IMPORTANT : une morsure de langue peut survenir dans les syncopes cardiaques avec convulsions hypoxiques, ce n'est donc PAS toujours une épilepsie. Un ECG doit SYSTÉMATIQUEMENT être réalisé après toute perte de connaissance."
+            },
+            {
+                question: "Concernant l'auscultation cardiaque, quelles propositions sont vraies ?",
+                options: [
+                    "Le B1 correspond à la fermeture des valves auriculo-ventriculaires",
+                    "Le B1 est synchrone du pouls",
+                    "Le B2 correspond à l'ouverture des valves sigmoïdes",
+                    "Le B3 est un signe d'insuffisance cardiaque",
+                    "Tous les souffles diastoliques sont considérés comme organiques (pathologiques)"
+                ],
+                correct: [0, 1, 3, 4],
+                explanation: "BRUITS DU CŒUR : B1 = fermeture des valves AURICULO-VENTRICULAIRES (mitrale et tricuspide), marque le début de la SYSTOLE, synchrone du POULS. B2 = fermeture des valves SIGMOÏDES (aortique et pulmonaire) - et NON leur ouverture. B3 et B4 = bruits surajoutés (galops), difficiles à percevoir ; le B3 est un SIGNE d'INSUFFISANCE CARDIAQUE. SOUFFLES : repérés selon leur temps (systolique ou diastolique), leur intensité (1/6 à 6/6) et leur timbre (râpeux pour rétrécissement aortique, sifflant/musical pour insuffisance mitrale). RÈGLE ABSOLUE : tous les souffles DIASTOLIQUES sont considérés comme ORGANIQUES (pathologiques). Certains souffles systoliques peuvent être fonctionnels (bénins), notamment chez l'enfant ou en cas d'anémie."
+            },
+            {
+                question: "Quels sont les signes d'insuffisance ventriculaire DROITE ?",
+                options: [
+                    "Dyspnée et orthopnée",
+                    "Œdèmes des membres inférieurs prenant le godet",
+                    "Turgescence jugulaire",
+                    "Râles crépitants pulmonaires",
+                    "Reflux hépato-jugulaire et ascite"
+                ],
+                correct: [1, 2, 4],
+                explanation: "Il faut différencier INSUFFISANCE GAUCHE et DROITE. INSUFFISANCE VENTRICULAIRE GAUCHE (IVG) : signe principal = DYSPNÉE, notamment ORTHOPNÉE (difficulté à respirer allongé), râles crépitants pulmonaires. INSUFFISANCE VENTRICULAIRE DROITE (IVD) : ŒDÈMES des membres inférieurs (ou lombes si alité) prenant le GODET (blancs, mous, indolores), TURGESCENCE JUGULAIRE (veines du cou gonflées), REFLUX HÉPATO-JUGULAIRE, ASCITE, hépatomégalie douloureuse. L'insuffisance cardiaque GLOBALE combine les signes des deux. À noter : les œdèmes cardiaques (blancs, mous, godet) diffèrent des œdèmes veineux (rouges, durs, sans godet). La tachycardie est fréquente et l'imagerie montre une cardiomégalie."
+            },
+            {
+                question: "Concernant la douleur de péricardite, quelles caractéristiques sont typiques ?",
+                options: [
+                    "Elle est rétrosternale",
+                    "Elle augmente à l'inspiration profonde",
+                    "Elle est soulagée par la position penchée en avant (antéflexion)",
+                    "Elle nécessite de la morphine pour être soulagée",
+                    "L'auscultation peut révéler un frottement péricardique"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "La PÉRICARDITE aiguë est l'une des quatre urgences à évoquer devant une douleur thoracique. CARACTÉRISTIQUES de la douleur : RÉTROSTERNALE, AUGMENTÉE à l'INSPIRATION PROFONDE, SOULAGÉE par la position PENCHÉE EN AVANT (antéflexion) - ce dernier point est très évocateur. La douleur de péricardite ne nécessite généralement PAS de morphine (contrairement à l'infarctus qui est morphino-requérant). À L'AUSCULTATION : FROTTEMENT PÉRICARDIQUE = bruit ressemblant à du 'cuir neuf', très caractéristique mais FLUCTUANT, qui PERSISTE en APNÉE (contrairement au frottement pleural qui disparaît). Autres signes : tachycardie, fièvre possible. L'ECG montre typiquement un sus-décalage diffus de ST concave vers le haut. Le traitement repose sur les anti-inflammatoires (AINS ou colchicine)."
+            },
+            {
+                question: "Concernant la dissection aortique, quels éléments cliniques sont évocateurs ?",
+                options: [
+                    "Douleur thoracique très intense",
+                    "Irradiation dorsale 'transfixiante'",
+                    "Contexte d'hypertension artérielle",
+                    "Symétrie parfaite de la tension artérielle aux deux bras",
+                    "Asymétrie de la tension artérielle entre les deux bras"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "La DISSECTION AORTIQUE est une urgence vitale absolue. DOULEUR CARACTÉRISTIQUE : très INTENSE, ANTÉRIEURE avec irradiation DORSALE 'TRANSFIXIANTE' (comme si un coup de poignard traversait le thorax de part en part). CONTEXTE : souvent HTA chronique, syndrome de Marfan, athérosclérose. SIGNE CLINIQUE CLÉ : ASYMÉTRIE de la tension artérielle entre les DEUX BRAS (différence de 2 à 3 points ou plus) - et NON une symétrie parfaite. EXAMENS : il faut mesurer la TA aux deux bras, palper tous les pouls (abolition possible d'un pouls en cas d'extension). Le diagnostic est confirmé par angioscanner thoracique en URGENCE. Sans traitement urgent (chirurgie ou contrôle tensionnel strict), la mortalité est très élevée. Toute douleur thoracique intense avec irradiation dorsale impose la recherche de ce diagnostic."
+            },
+            {
+                question: "Quelles sont les caractéristiques des œdèmes CARDIAQUES ?",
+                options: [
+                    "Blancs, mous et indolores",
+                    "Rouges, durs et douloureux",
+                    "Prenant le godet",
+                    "Ne prenant pas le godet",
+                    "Signes d'insuffisance ventriculaire droite"
+                ],
+                correct: [0, 2, 4],
+                explanation: "Il est crucial de différencier ŒDÈMES CARDIAQUES et ŒDÈMES VEINEUX. ŒDÈMES CARDIAQUES (insuffisance ventriculaire droite) : BLANCS, MOUS, INDOLORES, PRENANT LE GODET (laissant une empreinte à la pression). Localisation : membres inférieurs (malléoles, jambes) ou LOMBES si patient alité. ŒDÈMES VEINEUX (insuffisance veineuse ou phlébite) : ROUGES, DURS, NE PRENANT PAS LE GODET. Les œdèmes cardiaques sont des signes d'INSUFFISANCE VENTRICULAIRE DROITE, associés à turgescence jugulaire, reflux hépato-jugulaire, ascite et hépatomégalie. ASTUCE CLINIQUE : un 'érysipèle bilatéral' n'existe pas - des jambes rouges bilatérales avec fièvre sont généralement une dermite ocre due à l'insuffisance veineuse chronique."
+            },
+            {
+                question: "Concernant les palpitations, quelles propositions sont exactes ?",
+                options: [
+                    "Ce sont la perception subjective des battements cardiaques",
+                    "Elles peuvent être ressenties comme des 'ratés' (extrasystoles)",
+                    "L'ECG pendant la crise est l'examen le plus important",
+                    "Il faut rechercher des facteurs déclenchants (café, stupéfiants)",
+                    "Un ECG normal entre les crises exclut toute pathologie"
+                ],
+                correct: [0, 1, 2, 3],
+                explanation: "Les PALPITATIONS sont la perception SUBJECTIVE des battements cardiaques. Elles peuvent être ressenties comme des 'RATÉS' (extrasystole = contraction prématurée) ou des accès de TACHYCARDIE (>120 bpm), réguliers ou irréguliers. ANAMNÈSE ESSENTIELLE : préciser le mode de DÉBUT et de FIN, rechercher des FACTEURS DÉCLENCHANTS (effort, café, alcool, stupéfiants, stress, médicaments). EXAMEN CLÉ : l'ECG réalisé PENDANT LA CRISE est l'examen le PLUS IMPORTANT car il permet d'identifier le trouble du rythme exact. IMPORTANT : un ECG NORMAL entre les crises N'EXCLUT PAS une pathologie rythmique - d'où l'intérêt du Holter ECG (enregistrement sur 24-48h) ou d'un enregistreur d'événements si les palpitations sont rares. Les palpitations bénignes (extrasystoles isolées) sont fréquentes et sans gravité chez le sujet sain."
+            },
+            {
+                question: "Quels examens complémentaires font partie du bilan de première intention de l'asthénie ?",
+                options: [
+                    "Hémogramme et CRP",
+                    "Transaminases et glycémie",
+                    "TSH (hormone thyroïdienne)",
+                    "Scanner thoraco-abdomino-pelvien",
+                    "Ionogramme et créatinine"
+                ],
+                correct: [0, 1, 2, 4],
+                explanation: "Le bilan de PREMIÈRE INTENTION de l'asthénie doit être CIBLÉ et NON invasif : HÉMOGRAMME (anémie ?), CRP (inflammation ?), TRANSAMINASES (atteinte hépatique ?), GLYCÉMIE (diabète ?), TSH (dysthyroïdie ?), IONOGRAMME et CRÉATININE (fonction rénale ?). Le bilan de DEUXIÈME intention peut inclure : CPK (atteinte musculaire ?), cortisol (insuffisance surrénalienne ?), bilan martial (carence en fer ?), anticorps anti-nucléaires (maladie auto-immune ?). RÈGLE IMPORTANTE : il faut ÉVITER les examens RADIOLOGIQUES À L'AVEUGLE (scanner, IRM...) sans orientation clinique précise. La démarche doit être progressive, guidée par l'examen clinique et les premiers résultats biologiques. Un scanner 'systématique' expose à la iatrogénie, au surdiagnostic, à l'anxiété et à des coûts inutiles."
+            },
+            {
+                question: "Concernant la relation patient-soignant, quelles affirmations sont vraies selon le document ?",
+                options: [
+                    "La maladie est une rupture dans la vie du patient",
+                    "Le médecin doit accompagner le patient dans la construction de son récit de maladie",
+                    "Les comportements irrationnels ne surviennent jamais dans les maladies chroniques",
+                    "Le médecin doit contrôler ses propres émotions",
+                    "La dimension humaine est secondaire par rapport aux examens complémentaires"
+                ],
+                correct: [0, 1, 3],
+                explanation: "La relation patient-soignant est au CŒUR de la pratique médicale. La MALADIE est une RUPTURE dans la vie du patient, à replacer dans son HISTOIRE PERSONNELLE. Le médecin doit : ACCOMPAGNER le patient dans la construction de son RÉCIT de maladie, RESPECTER sa singularité, MAINTENIR le DIALOGUE, CONTRÔLER ses propres ÉMOTIONS. Les comportements IRRATIONNELS ou la DÉPENDANCE PEUVENT survenir, notamment dans les maladies CHRONIQUES (et non 'ne surviennent jamais'). La DIMENSION HUMAINE reste ESSENTIELLE et ne doit jamais être reléguée au second plan derrière la technologie. L'écoute active, l'empathie et la pédagogie sont des compétences fondamentales du médecin. L'influence d'Internet nécessite un dialogue pour gérer l'anxiété ou les contestations tout en respectant l'autonomie du patient."
+            },
+            {
+                question: "Quels sont les foyers d'auscultation cardiaque ?",
+                options: [
+                    "Foyer aortique : 2ème espace intercostal droit",
+                    "Foyer pulmonaire : 5ème espace intercostal gauche",
+                    "Foyer mitral : à l'apex, sous le mamelon",
+                    "Foyer tricuspidien : au niveau de l'appendice xiphoïde",
+                    "Il n'existe que 3 foyers d'auscultation"
+                ],
+                correct: [0, 2, 3],
+                explanation: "Il existe QUATRE foyers d'auscultation cardiaque (pas seulement 3) : (1) Foyer AORTIQUE : 2ème espace intercostal DROIT (base droite du cœur) - pour écouter la valve aortique et détecter un souffle de rétrécissement aortique. (2) Foyer PULMONAIRE : 2ème espace intercostal GAUCHE (base gauche) - pour la valve pulmonaire. (3) Foyer MITRAL : à l'APEX du cœur (sous le mamelon), avec écoute fréquente dans le CREUX AXILLAIRE - pour la valve mitrale. (4) Foyer TRICUSPIDIEN : au niveau de l'APPENDICE XIPHOÏDE (bas du sternum) - pour la valve tricuspide. L'auscultation doit être SYSTÉMATIQUE sur les 4 foyers, permettant de détecter souffles, modifications des bruits (assourdissement, éclat du B2), frottements péricardiques et troubles du rythme."
+            },
+            {
+                question: "Concernant l'examen clinique général, quelles pratiques sont recommandées ?",
+                options: [
+                    "L'examen clinique commence dès l'arrivée du patient",
+                    "Il faut systématiquement déshabiller le patient pour un examen complet",
+                    "Les examens complémentaires peuvent remplacer l'examen clinique",
+                    "Copier-coller des comptes-rendus radiologiques suffit pour le dossier",
+                    "De nombreuses erreurs diagnostiques proviennent d'un examen insuffisant"
+                ],
+                correct: [0, 1, 4],
+                explanation: "L'EXAMEN CLINIQUE est FONDAMENTAL et commence dès l'ARRIVÉE du patient (observation de la marche, de l'état général). Il doit être SYSTÉMATIQUE, même lors de consultations de renouvellement. RÈGLES ESSENTIELLES : (1) DÉSHABILLER le patient pour un examen COMPLET (ne pas se contenter d'un examen partiel). (2) Pratiquer systématiquement : observation/inspection, palpation, auscultation des 4 foyers cardiaques, prise des CONSTANTES (TA, température, pouls), examen abdominal, recherche d'œdèmes, examen cutané. ERREURS FRÉQUENTES : (a) Les examens complémentaires NE REMPLACENT PAS l'examen clinique. (b) COPIER-COLLER des comptes-rendus radiologiques NE SUFFIT PAS : 'le radiologue ne voit pas le patient'. (c) De NOMBREUSES ERREURS diagnostiques proviennent d'un examen INSUFFISANT. L'examen clinique reste LA base du diagnostic médical."
+            }
+        ];
+
+        let currentAnswers = new Array(quizData.length).fill(null);
+        let validatedQuestions = new Array(quizData.length).fill(false);
+        let shuffledQuizData = [];
+        let shuffledOptionsMap = [];
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function prepareShuffledQuiz() {
+            // Shuffle questions
+            const questionIndices = quizData.map((_, index) => index);
+            const shuffledIndices = shuffleArray(questionIndices);
+            
+            shuffledQuizData = shuffledIndices.map(originalIndex => {
+                const question = { ...quizData[originalIndex] };
+                
+                // Create mapping for options shuffle
+                const optionIndices = question.options.map((_, index) => index);
+                const shuffledOptionIndices = shuffleArray(optionIndices);
+                
+                // Shuffle options
+                const shuffledOptions = shuffledOptionIndices.map(i => question.options[i]);
+                
+                // Update correct answers indices based on shuffle
+                const newCorrectIndices = question.correct.map(correctIndex => {
+                    return shuffledOptionIndices.indexOf(correctIndex);
+                });
+                
+                return {
+                    ...question,
+                    options: shuffledOptions,
+                    correct: newCorrectIndices,
+                    originalIndex: originalIndex
+                };
+            });
+            
+            // Reset arrays with new length
+            currentAnswers = new Array(shuffledQuizData.length).fill(null);
+            validatedQuestions = new Array(shuffledQuizData.length).fill(false);
+        }
+
+        function initQuiz() {
+            prepareShuffledQuiz();
+            
+            const content = document.getElementById('quizContent');
+            const infoBox = content.querySelector('.info-box');
+            
+            shuffledQuizData.forEach((question, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                questionCard.id = `question-${index}`;
+                
+                let optionsHTML = '';
+                question.options.forEach((option, optIndex) => {
+                    optionsHTML += `
+                        <div class="option" id="option-${index}-${optIndex}">
+                            <input type="checkbox" id="checkbox-${index}-${optIndex}" 
+                                   onchange="handleOptionChange(${index}, ${optIndex})">
+                            <label for="checkbox-${index}-${optIndex}">${option}</label>
+                        </div>
+                    `;
+                });
+                
+                questionCard.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Question ${index + 1}</span>
+                        <span class="question-score" id="score-${index}">Non répondu</span>
+                    </div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${optionsHTML}
+                    </div>
+                    <button class="validate-btn" onclick="validateQuestion(${index})" id="validate-${index}">
+                        Valider la réponse
+                    </button>
+                    <div class="explanation" id="explanation-${index}">
+                        <div class="explanation-title">📚 Explication détaillée :</div>
+                        <div class="explanation-text">${question.explanation}</div>
+                    </div>
+                `;
+                
+                content.appendChild(questionCard);
+            });
+        }
+
+        function handleOptionChange(questionIndex, optionIndex) {
+            if (validatedQuestions[questionIndex]) return;
+            
+            if (!currentAnswers[questionIndex]) {
+                currentAnswers[questionIndex] = [];
+            }
+            
+            const checkbox = document.getElementById(`checkbox-${questionIndex}-${optionIndex}`);
+            
+            if (checkbox.checked) {
+                if (!currentAnswers[questionIndex].includes(optionIndex)) {
+                    currentAnswers[questionIndex].push(optionIndex);
+                }
+            } else {
+                currentAnswers[questionIndex] = currentAnswers[questionIndex].filter(i => i !== optionIndex);
+            }
+        }
+
+        function validateQuestion(questionIndex) {
+            if (validatedQuestions[questionIndex]) return;
+            
+            const question = shuffledQuizData[questionIndex];
+            const userAnswers = currentAnswers[questionIndex] || [];
+            const correctAnswers = question.correct;
+            
+            // Disable all checkboxes
+            question.options.forEach((_, optIndex) => {
+                const checkbox = document.getElementById(`checkbox-${questionIndex}-${optIndex}`);
+                checkbox.disabled = true;
+                const option = document.getElementById(`option-${questionIndex}-${optIndex}`);
+                option.style.cursor = 'not-allowed';
+            });
+            
+            // Calculate score
+            let score = 1.0;
+            let wrongAnswers = 0;
+            let missedAnswers = 0;
+            
+            // Check for wrong answers (selected but not correct)
+            userAnswers.forEach(answer => {
+                if (!correctAnswers.includes(answer)) {
+                    wrongAnswers++;
+                    const option = document.getElementById(`option-${questionIndex}-${answer}`);
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Check for missed answers (correct but not selected)
+            correctAnswers.forEach(answer => {
+                const option = document.getElementById(`option-${questionIndex}-${answer}`);
+                option.classList.add('correct');
+                
+                if (!userAnswers.includes(answer)) {
+                    missedAnswers++;
+                    option.classList.add('missed');
+                }
+            });
+            
+            score -= (wrongAnswers * 0.5);
+            score -= (missedAnswers * 0.5);
+            score = Math.max(0, score); // No negative scores
+            
+            currentAnswers[questionIndex] = { score, userAnswers };
+            validatedQuestions[questionIndex] = true;
+            
+            // Update UI
+            const scoreElement = document.getElementById(`score-${questionIndex}`);
+            scoreElement.textContent = `${score.toFixed(1)} / 1 point`;
+            scoreElement.style.color = score >= 0.5 ? '#48bb78' : '#f56565';
+            
+            const validateBtn = document.getElementById(`validate-${questionIndex}`);
+            validateBtn.disabled = true;
+            validateBtn.textContent = 'Réponse validée ✓';
+            
+            const questionCard = document.getElementById(`question-${questionIndex}`);
+            questionCard.classList.add('answered');
+            
+            const explanation = document.getElementById(`explanation-${questionIndex}`);
+            explanation.classList.add('show');
+            
+            updateProgress();
+            
+            // Check if all questions are answered
+            if (validatedQuestions.every(v => v === true)) {
+                setTimeout(showFinalScore, 1000);
+            }
+        }
+
+        function updateProgress() {
+            const answeredCount = validatedQuestions.filter(v => v === true).length;
+            const totalScore = currentAnswers.reduce((sum, answer) => {
+                if (answer && typeof answer === 'object') {
+                    return sum + answer.score;
+                }
+                return sum;
+            }, 0);
+            
+            document.getElementById('answeredCount').textContent = `${answeredCount}/20`;
+            document.getElementById('currentScore').textContent = `${totalScore.toFixed(1)}/20`;
+            
+            const progressPercent = (answeredCount / 20) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+        }
+
+        function showFinalScore() {
+            const totalScore = currentAnswers.reduce((sum, answer) => {
+                if (answer && typeof answer === 'object') {
+                    return sum + answer.score;
+                }
+                return sum;
+            }, 0);
+            
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('finalScore').classList.add('show');
+            document.getElementById('finalScoreValue').textContent = `${totalScore.toFixed(1)}/20`;
+            
+            let message = '';
+            const percentage = (totalScore / 20) * 100;
+            
+            if (percentage >= 90) {
+                message = '🏆 Excellent ! Vous maîtrisez parfaitement la sémiologie cardiovasculaire !';
+            } else if (percentage >= 75) {
+                message = '🎯 Très bien ! Vous avez de solides connaissances en cardiologie.';
+            } else if (percentage >= 60) {
+                message = '👍 Bien ! Continuez à réviser pour consolider vos acquis.';
+            } else if (percentage >= 50) {
+                message = '📚 Passable. Relisez attentivement le cours et refaites le quiz.';
+            } else {
+                message = '💪 Il faut retravailler le cours. Prenez le temps de bien comprendre chaque concept.';
+            }
+            
+            document.getElementById('finalMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            // These will be reset in prepareShuffledQuiz
+            currentAnswers = [];
+            validatedQuestions = [];
+            
+            document.getElementById('finalScore').classList.remove('show');
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('quizContent').innerHTML = '<div class="info-box"><p><strong>🎯 Règles de notation :</strong> Chaque question vaut 1 point. Une réponse fausse enlève 0,5 point, un oubli de bonne réponse enlève 0,5 point. Le score minimum par question est 0 (pas de points négatifs).</p></div>';
+            
+            initQuiz();
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize quiz on page load
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
